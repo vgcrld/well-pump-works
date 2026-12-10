@@ -1,0 +1,21 @@
+digraph G {
+  rankdir=LR; bgcolor="white"; pad=0.4; nodesep=0.8; ranksep=1.1;
+  label="Well-Pump Cistern Controller — State Machine (sample)\nRule: stop conditions are evaluated first and always preempt a start";
+  labelloc=t; fontsize=20; fontname="Helvetica-Bold";
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=13, penwidth=2, margin="0.25,0.15"];
+  edge [fontname="Helvetica", fontsize=11, penwidth=1.6];
+  start [shape=circle, label="", width=0.25, style=filled, fillcolor=black];
+  Idle [label="Idle\npump OFF\ncistern 80–100%", fillcolor="#e8f1fb", color="#2b6cb0"];
+  Pumping [label="Pumping\nwell pump ON\nfilling cistern", fillcolor="#e6f6ea", color="#2f855a"];
+  Cooldown [label="Cooldown\npump OFF\nrestart delay running", fillcolor="#fff7e0", color="#b7791f"];
+  Fault [label="DryWellFault\npump FORCED OFF\nlatched", fillcolor="#fde8e8", color="#c53030"];
+  start -> Idle [label="power on"];
+  Idle -> Pumping [label="level ≤ 80%\n(start, only if no stop\ncondition is active)", color="#2f855a", fontcolor="#2f855a"];
+  Pumping -> Cooldown [label="STOP: level ≥ 100%\n(or max run-time cap)", color="#b7791f", fontcolor="#b7791f"];
+  Pumping -> Fault [label="STOP (highest priority):\nmotor amps < dry-run threshold", color="#c53030", fontcolor="#c53030", penwidth=2.4];
+  Fault -> Idle [label="manual reset, or level recovers\nabove recovery threshold\n(via Cooldown delay)", color="#c53030", fontcolor="#c53030", style=dashed];
+  Cooldown -> Idle [label="delay expired", color="#b7791f", fontcolor="#b7791f"];
+  Idle -> Idle [label="level ≤ 80% but high cutoff\ntrue → do not start", fontcolor="#555555", color="#999999", style=dashed];
+  {rank=same; Pumping; }
+  note [shape=note, style=filled, fillcolor="#f7f7f7", color="#999999", fontsize=11, label="Evaluation order each cycle:\n1. Dry-well current sag → stop + latch fault\n2. Max run-time exceeded → stop\n3. Level ≥ high (100%) → stop / don't start\n4. Cooldown active → don't start\n5. Level ≤ low (80%) → start\nAny shutdown enters Cooldown before a new start"];
+}

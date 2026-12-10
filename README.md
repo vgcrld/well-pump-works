@@ -32,6 +32,12 @@ The signal chain from sensor to pump:
 
 The pressure sensor probe hangs at the very bottom of the cistern, positioned away from the inlet to avoid turbulence. The probe's 4–20 mA signal travels through the SEN0262 current-to-voltage converter, which outputs an analog voltage to an ESP32 ADC pin.
 
+## Controller State Machine
+
+![Controller state machine](docs/controller-state-machine.png)
+
+The controller has four states: Idle, Pumping, Cooldown, and DryWellFault. Stop conditions are evaluated first and always preempt a start.
+
 ## Wiring Summary
 
 ### Sensor to ESP32
