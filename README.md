@@ -26,6 +26,12 @@ The signal chain from sensor to pump:
 
 8. **High level reached** — When level ≥ HIGH setpoint, the ESP32 sets GPIO LOW, the relay opens, the contactor de-energizes, and the pump stops.
 
+## Level Sensor Placement
+
+![Cistern level sensor placement](docs/cistern-sensor-placement.png)
+
+The pressure sensor probe hangs at the very bottom of the cistern, positioned away from the inlet to avoid turbulence. The probe's 4–20 mA signal travels through the SEN0262 current-to-voltage converter, which outputs an analog voltage to an ESP32 ADC pin.
+
 ## Wiring Summary
 
 ### Sensor to ESP32
