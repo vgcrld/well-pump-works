@@ -18,7 +18,7 @@ digraph G {
     pump [label="Well Pump 240V\n(via pump control box /\nmotor overload)", fillcolor="#fca5a5"];
   }
 
-  sensor -> mcu [label="Signal: 0-5V analog (or 0-3.3V via divider/\nDFRobot converter) -> ADC pin\nSensor power + GND from micro/supply", color="#1f6feb"];
+  sensor -> mcu [label="4-20 mA signal through SEN0262\nconverter -> 0-3.3V -> ADC pin\n24V supply powers sensor loop", color="#1f6feb"];
   mcu -> opto [label="GPIO (3.3V/5V logic) -> IN1\nMicro GND -> board GND", color="#16a34a"];
   psu5 -> opto [label="+5V -> VCC\n0V -> GND", color="#ca8a04"];
   psu24 -> opto [label="+24V -> COM", color="#ca8a04"];

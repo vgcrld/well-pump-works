@@ -2,6 +2,17 @@
 
 A cistern-fed well pump regulator using an ESP32 microcontroller, a DFRobot Gravity submersible pressure sensor, and a 2-pole DIN-rail contactor to automatically maintain water level in the cistern.
 
+## Table of Contents
+
+- [Overview](#overview)
+- [How It Works](#how-it-works)
+- [Level Sensor Placement](#level-sensor-placement)
+- [Controller State Machine](#controller-state-machine)
+- [Wiring Summary](#wiring-summary)
+- [Safety](#safety)
+- [Documentation](#documentation)
+- [Status](#status)
+
 ## Overview
 
 This project uses a DFRobot Gravity submersible pressure (water level) sensor in the cistern to monitor water depth. An ESP32 microcontroller reads the sensor and controls a ShillehTek opto-isolated relay board. When the water level drops to the LOW setpoint, the relay energizes a Hofwgele HCH8s-25Z 2-pole 25A DIN-rail contactor via its 24V DC coil. The contactor switches L1 and L2 of the 240V supply to the well pump (through the pump's control box or motor overload). When the water reaches the HIGH setpoint, the pump turns off. Hysteresis between the setpoints prevents rapid cycling.
@@ -10,13 +21,13 @@ This project uses a DFRobot Gravity submersible pressure (water level) sensor in
 
 The signal chain from sensor to pump:
 
-1. **Sensor reads water level** — The DFRobot Gravity submersible pressure sensor sits at the bottom of the cistern and outputs a 0–5V analog signal proportional to water depth (0–5 meters).
+1. **Sensor reads water level** — The DFRobot Gravity submersible pressure sensor (KIT0139) sits at the bottom of the cistern and outputs a 4–20 mA current signal proportional to water depth (0–5 meters).
 
-2. **Voltage divider scales signal** — A 10k/20k resistor divider scales the 0–5V sensor output down to 0–3.3V, safe for the ESP32's ADC input.
+2. **Converter outputs voltage** — The DFRobot SEN0262 current-to-voltage converter (included with KIT0139) converts the 4–20 mA signal to 0–3.3V, safe for the ESP32's ADC input. The 24V supply powers the sensor loop through the converter.
 
-3. **ESP32 reads and decides** — The ESP32 reads the scaled voltage on an ADC pin, converts it to water depth, and compares against LOW and HIGH setpoints.
+3. **ESP32 reads and decides** — The ESP32 reads the converter's voltage on an ADC pin, converts it to water depth, and compares against the LOW (≤80%) and HIGH (≥100%) setpoints.
 
-4. **GPIO triggers relay** — When level ≤ LOW setpoint, the ESP32 sets a GPIO HIGH, triggering the opto-isolated relay board's IN1 input.
+4. **GPIO triggers relay** — When level drops to or below the LOW setpoint, the ESP32 sets a GPIO HIGH, triggering the opto-isolated relay board's IN1 input.
 
 5. **Relay switches 24V** — The relay's NO (normally open) contact closes, sending +24V from the DC supply through the relay's COM terminal to the contactor coil's A1 terminal.
 
@@ -40,12 +51,11 @@ The controller has four states: Idle, Pumping, Cooldown, and DryWellFault. Stop 
 
 ## Wiring Summary
 
-### Sensor to ESP32
+### Sensor to ESP32 (via SEN0262 converter)
 
-- Sensor signal (0–5V) → 10k resistor → ADC pin (GPIO 34, 35, 36, or 39)
-- Junction of 10k/20k divider to ADC pin; 20k resistor to GND
-- Sensor power (+12V to +36V) and GND from appropriate supply
-- The DFRobot converter board can also be used to output 0–3.3V directly
+- Sensor 4–20 mA loop: +24V supply → SEN0262 V+ → sensor cable → sensor → sensor cable → SEN0262 signal input
+- SEN0262 output (0–3.3V) → ESP32 ADC pin (GPIO 34, 35, 36, or 39)
+- SEN0262 GND → ESP32 GND (common ground with 5V and 24V supplies)
 
 ### GPIO to Relay Board
 
@@ -82,6 +92,22 @@ The controller has four states: Idle, Pumping, Cooldown, and DryWellFault. Stop 
 - **Contactor rating** — The 25A rating of the HCH8s-25Z is suitable for pumps up to about 2 HP at 240V. Verify your pump's full-load amps are within the contactor's rating.
 
 - **Professional installation** — Have a licensed electrician verify and/or install the 240V side of this project. 240V can kill.
+
+### Dry-Run Protection
+
+Submersible pumps must never run dry. When the well runs low, motor current drops as the pump unloads. The water itself cools the motor and lubricates the bearings; without it, both fail quickly. No manufacturer specifies a safe dry-run time—damage can begin within seconds.
+
+**Design targets for this controller:**
+
+| Parameter | Target | Notes |
+|-----------|--------|-------|
+| Trip time | ~3 seconds | After motor current drops below the dry-run threshold |
+| Restart delay | 15–30 minutes minimum | Allows well recovery; consider longer for slow wells |
+| Fault mode | Latched (DryWellFault state) | Requires manual reset or level recovery above a safe threshold |
+| Starts per day | ≤100 | Per Franklin Electric guidance |
+| Minimum run time | ≥1 minute per start | Prevents short-cycling damage |
+
+Commercial dry-run protectors (Pumptec, Cycle Sensor, Symcom) typically trip in 2.5–5 seconds. Restart delays vary: Grundfos SQ pumps enforce ~5 minutes, Pumptec is adjustable from 2–120 minutes, and Cycle Sensor recommends 15–20 minutes with manual reset for cistern applications. This controller implements current-sag detection with a latched fault state that requires manual reset or automatic recovery only after the water level rises above a safe threshold and the cooldown delay expires.
 
 ## Documentation
 

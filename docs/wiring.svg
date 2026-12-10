@@ -23,10 +23,10 @@
 <!-- sensor -->
 <g id="node1" class="node">
 <title>sensor</title>
-<path fill="#dbeafe" stroke="black" d="M487.5,-929.5C487.5,-929.5 318.5,-929.5 318.5,-929.5 312.5,-929.5 306.5,-923.5 306.5,-917.5 306.5,-917.5 306.5,-879.5 306.5,-879.5 306.5,-873.5 312.5,-867.5 318.5,-867.5 318.5,-867.5 487.5,-867.5 487.5,-867.5 493.5,-867.5 499.5,-873.5 499.5,-879.5 499.5,-879.5 499.5,-917.5 499.5,-917.5 499.5,-923.5 493.5,-929.5 487.5,-929.5"/>
-<text text-anchor="middle" x="403" y="-912.7" font-family="Helvetica,sans-Serif" font-size="16.00">DFRobot Submersible</text>
-<text text-anchor="middle" x="403" y="-894.7" font-family="Helvetica,sans-Serif" font-size="16.00">Pressure Level Sensor</text>
-<text text-anchor="middle" x="403" y="-876.7" font-family="Helvetica,sans-Serif" font-size="16.00">(in cistern, 0&#45;5 m)</text>
+<path fill="#dbeafe" stroke="black" d="M545.5,-929.5C545.5,-929.5 376.5,-929.5 376.5,-929.5 370.5,-929.5 364.5,-923.5 364.5,-917.5 364.5,-917.5 364.5,-879.5 364.5,-879.5 364.5,-873.5 370.5,-867.5 376.5,-867.5 376.5,-867.5 545.5,-867.5 545.5,-867.5 551.5,-867.5 557.5,-873.5 557.5,-879.5 557.5,-879.5 557.5,-917.5 557.5,-917.5 557.5,-923.5 551.5,-929.5 545.5,-929.5"/>
+<text text-anchor="middle" x="461" y="-912.7" font-family="Helvetica,sans-Serif" font-size="16.00">DFRobot Submersible</text>
+<text text-anchor="middle" x="461" y="-894.7" font-family="Helvetica,sans-Serif" font-size="16.00">Pressure Level Sensor</text>
+<text text-anchor="middle" x="461" y="-876.7" font-family="Helvetica,sans-Serif" font-size="16.00">(in cistern, 0&#45;5 m)</text>
 </g>
 <!-- mcu -->
 <g id="node2" class="node">
@@ -39,11 +39,11 @@
 <!-- sensor&#45;&gt;mcu -->
 <g id="edge1" class="edge">
 <title>sensor&#45;&gt;mcu</title>
-<path fill="none" stroke="#1f6feb" d="M432.57,-867.16C461.82,-837.14 506.68,-791.11 538.22,-758.75"/>
-<polygon fill="#1f6feb" stroke="#1f6feb" points="541.06,-760.84 545.53,-751.24 536.04,-755.96 541.06,-760.84"/>
-<text text-anchor="middle" x="655.5" y="-817.8" font-family="Helvetica,sans-Serif" font-size="14.00">Signal: 0&#45;5V analog (or 0&#45;3.3V via divider/</text>
-<text text-anchor="middle" x="655.5" y="-802.8" font-family="Helvetica,sans-Serif" font-size="14.00">DFRobot converter) &#45;&gt; ADC pin</text>
-<text text-anchor="middle" x="655.5" y="-787.8" font-family="Helvetica,sans-Serif" font-size="14.00">Sensor power + GND from micro/supply</text>
+<path fill="none" stroke="#1f6feb" d="M480.6,-867.16C499.74,-837.52 528.96,-792.27 549.82,-759.98"/>
+<polygon fill="#1f6feb" stroke="#1f6feb" points="552.98,-761.54 555.47,-751.24 547.1,-757.74 552.98,-761.54"/>
+<text text-anchor="middle" x="648.5" y="-817.8" font-family="Helvetica,sans-Serif" font-size="14.00">4&#45;20 mA signal through SEN0262</text>
+<text text-anchor="middle" x="648.5" y="-802.8" font-family="Helvetica,sans-Serif" font-size="14.00">converter &#45;&gt; 0&#45;3.3V &#45;&gt; ADC pin</text>
+<text text-anchor="middle" x="648.5" y="-787.8" font-family="Helvetica,sans-Serif" font-size="14.00">24V supply powers sensor loop</text>
 </g>
 <!-- opto -->
 <g id="node4" class="node">
