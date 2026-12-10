@@ -1,0 +1,32 @@
+digraph G {
+  rankdir=TB; splines=spline; nodesep=0.8; ranksep=0.9; size="12,14"; ratio=compress;
+  graph [fontname="Helvetica", fontsize=20, labelloc=t, label="Well Pump Control Wiring: Hofwgele HCH8s-25Z Contactor (Rich's cistern project)\n\n"];
+  node [fontname="Helvetica", fontsize=16, shape=box, style="rounded,filled"];
+  edge [fontname="Helvetica", fontsize=14];
+
+  subgraph cluster_lv { label="LOW VOLTAGE (5V / 24V DC)"; style="rounded,dashed"; color="#1f6feb"; fontcolor="#1f6feb"; fontsize=15;
+    sensor [label="DFRobot Submersible\nPressure Level Sensor\n(in cistern, 0-5 m)", fillcolor="#dbeafe"];
+    mcu [label="Microcontroller\nArduino / ESP32\nADC pin  |  GPIO pin  |  GND", fillcolor="#e0e7ff"];
+    psu5 [label="5V DC Supply\n(logic + relay board)", fillcolor="#fef9c3"];
+    opto [label="ShillehTek Opto Relay Board\nIN1  VCC  GND\nCOM  NO  NC", fillcolor="#dcfce7"];
+    psu24 [label="24V DC Supply\n(+24V / 0V)", fillcolor="#fef9c3"];
+    coil [label="HCH8s-25Z COIL\nA1 (+)   A2 (-)\n24V DC", fillcolor="#fde68a"];
+  }
+  subgraph cluster_hv { label="240V MAINS  (DANGER)"; style="rounded,bold"; color="#dc2626"; fontcolor="#dc2626"; fontsize=15;
+    mains [label="240V Breaker\n(2-pole, sized for pump)\nL1   L2   Ground", fillcolor="#fee2e2"];
+    contacts [label="HCH8s-25Z CONTACTS\nLine: 1 (L1)  3 (L2)\nLoad: 2 (T1)  4 (T2)\n2 poles, 25A, 230V", fillcolor="#fecaca"];
+    pump [label="Well Pump 240V\n(via pump control box /\nmotor overload)", fillcolor="#fca5a5"];
+  }
+
+  sensor -> mcu [label="Signal: 0-5V analog (or 0-3.3V via divider/\nDFRobot converter) -> ADC pin\nSensor power + GND from micro/supply", color="#1f6feb"];
+  mcu -> opto [label="GPIO (3.3V/5V logic) -> IN1\nMicro GND -> board GND", color="#16a34a"];
+  psu5 -> opto [label="+5V -> VCC\n0V -> GND", color="#ca8a04"];
+  psu24 -> opto [label="+24V -> COM", color="#ca8a04"];
+  opto -> coil [label="NO -> A1 (+)\n(switched +24V)", color="#ca8a04"];
+  psu24 -> coil [label="0V -> A2 (-)", color="#ca8a04", style=dashed];
+  mains -> contacts [label="L1 -> terminal 1\nL2 -> terminal 3", color="#dc2626", penwidth=2.5];
+  contacts -> pump [label="T1 (2) -> pump L1\nT2 (4) -> pump L2\nGround straight through to pump", color="#dc2626", penwidth=2.5];
+  coil -> contacts [label="Coil energized = both poles close\n(mechanical link, no wire)", style=dotted, arrowhead=none, color="#6b7280"];
+
+  note [shape=note, fillcolor="#f3f4f6", fontsize=12, label="Logic: level <= LOW setpoint -> GPIO ON -> pump runs\nlevel >= HIGH setpoint -> GPIO OFF -> pump stops (use a hysteresis gap)\nRecommended: hardwired high-level float in series with A1 as failsafe\nGround the panel; keep 240V and low-voltage wiring separated\nHave a licensed electrician verify the 240V side"];
+}
