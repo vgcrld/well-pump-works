@@ -11,6 +11,7 @@ A cistern-fed well pump regulator using an ESP32 microcontroller, a DFRobot Grav
 - [Wiring Summary](#wiring-summary)
 - [Safety](#safety)
 - [Documentation](#documentation)
+- [Definitions](#definitions)
 - [Status](#status)
 
 ## Overview
@@ -112,6 +113,7 @@ Commercial dry-run protectors (Pumptec, Cycle Sensor, Symcom) typically trip in 
 ## Documentation
 
 - [Parts List](parts-list.md) — Components, specifications, and pricing
+- [Definitions](definitions.md) — Glossary of terms and components
 - Wiring Diagram:
 
 ![Wiring diagram](docs/wiring.svg)
