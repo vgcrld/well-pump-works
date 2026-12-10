@@ -28,13 +28,13 @@ The signal chain from sensor to pump:
 
 ## Level Sensor Placement
 
-![Cistern level sensor placement](docs/cistern-sensor-placement.png)
+![Cistern level sensor placement](docs/cistern-sensor-placement.svg)
 
 The pressure sensor probe hangs at the very bottom of the cistern, positioned away from the inlet to avoid turbulence. The probe's 4–20 mA signal travels through the SEN0262 current-to-voltage converter, which outputs an analog voltage to an ESP32 ADC pin.
 
 ## Controller State Machine
 
-![Controller state machine](docs/controller-state-machine.png)
+![Controller state machine](docs/controller-state-machine.svg)
 
 The controller has four states: Idle, Pumping, Cooldown, and DryWellFault. Stop conditions are evaluated first and always preempt a start.
 
@@ -88,7 +88,7 @@ The controller has four states: Idle, Pumping, Cooldown, and DryWellFault. Stop 
 - [Parts List](parts-list.md) — Components, specifications, and pricing
 - Wiring Diagram:
 
-![Wiring diagram](docs/wiring.png)
+![Wiring diagram](docs/wiring.svg)
 
 ## Status
 
